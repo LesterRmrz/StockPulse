@@ -11,14 +11,22 @@ import { StockLevelsPage } from './pages/inventory/StockLevelsPage'
 import { TransfersPage } from './pages/inventory/TransfersPage'
 import { LoginPage } from './pages/LoginPage'
 import { NotFoundPage } from './pages/NotFoundPage'
+import { NewOrderPage } from './pages/orders/NewOrderPage'
+import { OrderDetailPage } from './pages/orders/OrderDetailPage'
+import { OrdersPage } from './pages/orders/OrdersPage'
 import { ProductDetailPage } from './pages/products/ProductDetailPage'
 import { ProductFormPage } from './pages/products/ProductFormPage'
 import { ProductsPage } from './pages/products/ProductsPage'
+import { PurchaseOrderDetailPage } from './pages/purchasing/PurchaseOrderDetailPage'
+import { PurchaseOrderFormPage } from './pages/purchasing/PurchaseOrderFormPage'
+import { PurchaseOrdersPage } from './pages/purchasing/PurchaseOrdersPage'
+import { PurchasingLayout } from './pages/purchasing/PurchasingLayout'
+import { ReorderSuggestionsPage } from './pages/purchasing/ReorderSuggestionsPage'
 import { SuppliersPage } from './pages/SuppliersPage'
 import { WarehousesPage } from './pages/WarehousesPage'
 
 /** Menu items that have a real page. The rest still get a ComingSoonPage. */
-const BUILT = ['/', '/products', '/categories', '/inventory', '/warehouses', '/suppliers']
+const BUILT = ['/', '/products', '/categories', '/inventory', '/warehouses', '/suppliers', '/purchase-orders', '/orders']
 
 /**
  * Route tree:
@@ -27,6 +35,8 @@ const BUILT = ['/', '/products', '/categories', '/inventory', '/warehouses', '/s
  *   everything else                RequireAuth -> AppLayout (sidebar) -> page
  *     /products, /products/new, /products/:id, /products/:id/edit
  *     /inventory (tabs: stock levels | transfers), /inventory/transfers/new
+ *     /purchase-orders (tabs: list | suggestions), /purchase-orders/new, /:id, /:id/edit
+ *     /orders, /orders/new, /orders/:id
  *     /categories, /suppliers, /warehouses
  */
 export const router = createBrowserRouter([
@@ -57,6 +67,23 @@ export const router = createBrowserRouter([
             ],
           },
           { path: '/inventory/transfers/new', element: <NewTransferPage /> },
+
+          {
+            path: '/purchase-orders',
+            element: <PurchasingLayout />,
+            children: [
+              { index: true, element: <PurchaseOrdersPage /> },
+              { path: 'suggestions', element: <ReorderSuggestionsPage /> },
+            ],
+          },
+          // Outside the layout: these pages have their own header
+          { path: '/purchase-orders/new', element: <PurchaseOrderFormPage /> },
+          { path: '/purchase-orders/:id', element: <PurchaseOrderDetailPage /> },
+          { path: '/purchase-orders/:id/edit', element: <PurchaseOrderFormPage /> },
+
+          { path: '/orders', element: <OrdersPage /> },
+          { path: '/orders/new', element: <NewOrderPage /> },
+          { path: '/orders/:id', element: <OrderDetailPage /> },
 
           { path: '/categories', element: <CategoriesPage /> },
           { path: '/suppliers', element: <SuppliersPage /> },

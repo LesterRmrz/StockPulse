@@ -102,6 +102,36 @@ class CatalogApiTest extends TestCase
         $this->actingAs($this->manager)->deleteJson("/api/suppliers/{$unused->id}")->assertNoContent();
     }
 
+    public function test_managers_add_suppliers_and_staff_cannot(): void
+    {
+        $data = ['name' => 'Acme Lighting', 'email' => 'sales@acme.test', 'lead_time_days' => 7];
+
+        $this->actingAs(User::factory()->create())->postJson('/api/suppliers', $data)->assertForbidden();
+
+        $this->actingAs($this->manager)->postJson('/api/suppliers', [...$data, 'lead_time_days' => 0])
+            ->assertUnprocessable()->assertJsonValidationErrors('lead_time_days');
+
+        $this->actingAs($this->manager)->postJson('/api/suppliers', $data)
+            ->assertCreated()
+            ->assertJsonPath('data.name', 'Acme Lighting')
+            ->assertJsonPath('data.lead_time_days', 7)
+            ->assertJsonPath('data.products_count', 0);
+    }
+
+    public function test_only_admins_edit_warehouses(): void
+    {
+        $warehouse = Warehouse::factory()->create(['code' => 'MNL-01']);
+        $data = ['code' => 'MNL-01', 'name' => 'Manila North', 'city' => 'Manila', 'is_active' => false];
+
+        $this->actingAs($this->manager)->putJson("/api/warehouses/{$warehouse->id}", $data)->assertForbidden();
+
+        // Keeping its own code is fine (the unique rule ignores this warehouse)
+        $this->actingAs(User::factory()->admin()->create())->putJson("/api/warehouses/{$warehouse->id}", $data)
+            ->assertOk()
+            ->assertJsonPath('data.name', 'Manila North')
+            ->assertJsonPath('data.is_active', false);
+    }
+
     public function test_only_admins_manage_warehouses(): void
     {
         $data = ['code' => 'ilo-01', 'name' => 'Iloilo Depot', 'city' => 'Iloilo'];

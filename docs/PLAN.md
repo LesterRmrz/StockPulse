@@ -86,7 +86,7 @@ Rules:
 5. **Demo mode.** "Log in as Manager / Staff" demo buttons, destructive actions blocked for demo users, and a nightly database reset.
 6. **Backend layers: Controller → Service → Eloquent, no repositories.** Eloquent already is the data-access layer, and we deliberately depend on MySQL (row locks), so a repository would only wrap it. Instead:
    - **Form Requests** validate input; **Policies** decide who may do what; **API Resources** shape the JSON.
-   - **Services** (`InventoryService`, later `OrderService`) hold rules that change data, inside transactions.
+   - **Services** (`InventoryService`, `PurchaseOrderService`, `OrderService`) hold rules that change data, inside transactions.
    - **Query scopes** on models hold reusable filters (`StockLevel::needsAttention()`).
    - **Query classes** in `app/Queries` hold multi-table reports (`WarehouseStockSummary`).
    - Controllers stay thin: authorize, validate, call one of the above, return a resource.
@@ -124,10 +124,11 @@ Rules:
 - [x] Policies per model: admin / manager / staff permissions
 - [x] Feature tests for stock correctness (37 new, 74 in total)
 
-### M3 — Purchasing and sales
-- [ ] Purchase order lifecycle, including partial receiving
-- [ ] Order list and detail pages, fulfillment and refunds
-- [ ] Low-stock detection → "suggest PO" action
+### M3 — Purchasing and sales ✅ (walkthrough: [docs/M3-WALKTHROUGH.md](M3-WALKTHROUGH.md))
+- [x] Purchase order lifecycle, including partial receiving
+- [x] Order list and detail pages, fulfillment and refunds (plus placing orders by hand, through the `OrderService` the simulator will use)
+- [x] Low-stock detection → "suggest PO" action (Reorder suggestions → Create draft)
+- [x] Feature tests for both lifecycles (23 new, 100 in total)
 
 ### M4 — Simulator and real-time
 - [ ] Simulator job, its controls, and Docker services for the queue worker and scheduler

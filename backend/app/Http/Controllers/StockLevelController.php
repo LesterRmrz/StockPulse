@@ -31,7 +31,7 @@ class StockLevelController extends Controller
         $status = $filters['status'] ?? null;
 
         $levels = StockLevel::query()
-            ->with(['product:id,sku,name,category_id,is_active', 'product.category:id,name', 'warehouse:id,code,name,is_active'])
+            ->with(['product:id,sku,name,category_id,is_active,cost_price,sell_price', 'product.category:id,name', 'warehouse:id,code,name,is_active'])
             // whereHas skips soft-deleted products automatically
             ->whereHas('product', fn ($q) => $q
                 ->search($filters['search'] ?? null)

@@ -10,15 +10,23 @@ import { useDebouncedValue } from '../../lib/useDebouncedValue'
  * Search box that lists products *in one warehouse*, with how many are
  * available there. Searching stock levels (not products) gives us the
  * available quantity for free.
+ *
+ * - Transfers and sales can't take what isn't there, so empty rows are disabled.
+ *   `allowEmpty` turns that off: a purchase order is how you refill them.
+ * - `activeOnly` disables inactive products, which are no longer sold.
  */
 export function ProductPicker({
   warehouseId,
   exclude,
   onPick,
+  allowEmpty = false,
+  activeOnly = false,
 }: {
   warehouseId: number
   exclude: number[]
   onPick: (level: StockLevel) => void
+  allowEmpty?: boolean
+  activeOnly?: boolean
 }) {
   const [term, setTerm] = useState('')
   const [open, setOpen] = useState(false)
@@ -28,6 +36,13 @@ export function ProductPicker({
   const { data, isFetching } = useStockLevels({ warehouse_id: String(warehouseId), search, sort: 'name', per_page: 8 })
   const options = (data?.data ?? []).filter((level) => !exclude.includes(level.product_id))
   const searching = isFetching || term !== search
+
+  /** Why an option can't be picked, or null when it can */
+  function blocked(level: StockLevel): string | null {
+    if (activeOnly && level.product?.is_active === false) return 'Inactive'
+    if (!allowEmpty && level.quantity === 0) return 'Out of stock'
+    return null
+  }
 
   return (
     <div className="relative">
@@ -59,26 +74,29 @@ export function ProductPicker({
           {options.length === 0 ? (
             !searching && <li className="px-3.5 py-2.5 text-sm text-muted">No matching products</li>
           ) : (
-            options.map((level) => (
-              <li key={level.id} role="option" aria-selected={false}>
-                <button
-                  type="button"
-                  disabled={level.quantity === 0}
-                  onClick={() => {
-                    onPick(level)
-                    setTerm('')
-                    setOpen(false)
-                  }}
-                  className="flex w-full items-center justify-between gap-3 px-3.5 py-2 text-left text-sm hover:bg-surface disabled:opacity-50"
-                >
-                  <span className="min-w-0">
-                    <span className="block truncate">{level.product?.name}</span>
-                    <span className="text-xs text-muted">{level.product?.sku}</span>
-                  </span>
-                  <span className="shrink-0 text-xs text-muted">{formatNumber(level.quantity)} available</span>
-                </button>
-              </li>
-            ))
+            options.map((level) => {
+              const reason = blocked(level)
+              return (
+                <li key={level.id} role="option" aria-selected={false}>
+                  <button
+                    type="button"
+                    disabled={reason !== null}
+                    onClick={() => {
+                      onPick(level)
+                      setTerm('')
+                      setOpen(false)
+                    }}
+                    className="flex w-full items-center justify-between gap-3 px-3.5 py-2 text-left text-sm hover:bg-surface disabled:opacity-50"
+                  >
+                    <span className="min-w-0">
+                      <span className="block truncate">{level.product?.name}</span>
+                      <span className="text-xs text-muted">{level.product?.sku}</span>
+                    </span>
+                    <span className="shrink-0 text-xs text-muted">{reason ?? `${formatNumber(level.quantity)} ${allowEmpty ? 'in stock' : 'available'}`}</span>
+                  </button>
+                </li>
+              )
+            })
           )}
         </ul>
       )}

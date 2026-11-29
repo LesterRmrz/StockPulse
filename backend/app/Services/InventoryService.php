@@ -32,7 +32,7 @@ class InventoryService
 {
     /**
      * Generic entry point: add (+) or remove (-) stock for any reason.
-     * M3 uses this for sales, purchase order receipts and returns.
+     * For several products at once (orders, deliveries) use recordMany().
      */
     public function record(
         int $productId,
@@ -48,6 +48,41 @@ class InventoryService
             $level = $this->lock($productId, $warehouseId);
 
             return $this->apply($level, $change, $type, $user, $note, $reference, $unitCost);
+        });
+    }
+
+    /**
+     * Several products in ONE warehouse, all or nothing: a sale with three
+     * lines, a delivery, a cancelled order putting stock back.
+     *
+     * Locks every row first, in product id order (the same order transfers use),
+     * so two orders for the same products wait for each other instead of
+     * deadlocking. If any line would go negative, the exception rolls back every
+     * line, including the ones already applied.
+     *
+     * @param  array<int, int>  $changes  product_id => quantity change (+ or -)
+     * @param  array<int, string>  $unitCosts  product_id => unit cost, stored on the ledger row
+     */
+    public function recordMany(
+        int $warehouseId,
+        array $changes,
+        MovementType $type,
+        ?User $user = null,
+        ?Model $reference = null,
+        ?string $note = null,
+        array $unitCosts = [],
+    ): void {
+        ksort($changes);
+
+        DB::transaction(function () use ($warehouseId, $changes, $type, $user, $reference, $note, $unitCosts) {
+            $levels = [];
+            foreach (array_keys($changes) as $productId) {
+                $levels[$productId] = $this->lock($productId, $warehouseId);
+            }
+
+            foreach ($changes as $productId => $change) {
+                $this->apply($levels[$productId], $change, $type, $user, $note, $reference, $unitCosts[$productId] ?? null);
+            }
         });
     }
 

@@ -58,9 +58,9 @@ How to read the crow's-foot notation: `||--o{` means "one to zero-or-many", `||-
 | `stock_levels` | Quantity of one product in one warehouse | Unique per (product, warehouse). `quantity` is `UNSIGNED` |
 | `stock_movements` | One change in stock | **Append-only ledger.** Signed `quantity_change`, `quantity_after`, polymorphic `reference` |
 | `stock_transfers` / `_items` | Moving stock between warehouses | Writes `transfer_out` + `transfer_in` movements |
-| `purchase_orders` / `_items` | Buying stock from a supplier | `quantity_received` allows partial deliveries |
+| `purchase_orders` / `_items` | Buying stock from a supplier | `quantity_received` allows partial deliveries. Timestamps per step: `ordered_at`, `received_at`, `cancelled_at` (M3) |
 | `customers` | A (simulated) buyer | |
-| `orders` / `order_items` | A sale | Items copy `unit_price` and `unit_cost` at the time of sale |
+| `orders` / `order_items` | A sale | Items copy `unit_price` and `unit_cost` at the time of sale. Timestamps per step: `placed_at`, `fulfilled_at`, `cancelled_at`, `refunded_at` (M3) |
 
 ## The inventory rule
 
