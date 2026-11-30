@@ -21,6 +21,9 @@ class StockLevelResource extends JsonResource
                 'name' => $this->product->name,
                 'category' => $this->product->relationLoaded('category') ? $this->product->category->name : null,
                 'is_active' => $this->product->is_active,
+                // Pickers on "New order" and "New purchase order" show the price
+                'cost_price' => $this->product->cost_price,
+                'sell_price' => $this->product->sell_price,
             ]),
             'warehouse' => $this->whenLoaded('warehouse', fn () => [
                 'id' => $this->warehouse->id,

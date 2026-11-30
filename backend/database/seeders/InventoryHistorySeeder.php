@@ -266,11 +266,7 @@ class InventoryHistorySeeder extends Seeder
 
         $this->nextOrderId++;
         $channel = (string) $this->pickWeighted(self::CHANNELS);
-        $shipping = match ($channel) {
-            'web' => $subtotal >= 50 ? 0 : 4.99,
-            'marketplace' => 2.99,
-            default => 0,
-        };
+        $shipping = SalesChannel::from($channel)->shippingFeeCents((int) round($subtotal * 100)) / 100;
 
         $status = OrderStatus::Paid;
         $fulfilledAt = null;

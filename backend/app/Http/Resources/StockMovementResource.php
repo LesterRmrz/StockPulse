@@ -24,6 +24,12 @@ class StockMovementResource extends JsonResource
                 'id' => $this->warehouse->id,
                 'code' => $this->warehouse->code,
             ]),
+            // Loaded on order and purchase order pages, where rows cover several products
+            'product' => $this->whenLoaded('product', fn () => [
+                'id' => $this->product->id,
+                'sku' => $this->product->sku,
+                'name' => $this->product->name,
+            ]),
             'user' => $this->whenLoaded('user', fn () => $this->user?->name),
             // What caused it: an order, a purchase order or a transfer (null for adjustments)
             'reference' => $this->whenLoaded('reference', fn () => $this->reference ? [

@@ -35,6 +35,10 @@ class UserResource extends JsonResource
                 'adjust_stock' => $this->resource->can('adjust', StockLevel::class),
                 'transfer_stock' => $this->resource->can('create', StockTransfer::class),
                 'edit_reorder_settings' => $this->resource->can('update', StockLevel::class),
+                'manage_purchasing' => $this->resource->can('create', PurchaseOrder::class),
+                'receive_stock' => $this->resource->can('receive', PurchaseOrder::class),
+                'place_orders' => $this->resource->can('create', Order::class),
+                'cancel_orders' => $this->resource->can('cancel', Order::class),
             ],
         ];
     }

@@ -4,7 +4,8 @@ import type { Paginated, Resource, StockLevel, StockStatus, StockTransfer } from
 
 /**
  * A stock change touches many screens: product lists and totals, the
- * inventory table, warehouse totals and the transfer list. Marking all of
+ * inventory table, warehouse totals, transfers, orders, purchase orders and
+ * reorder suggestions. Marking all of
  * them stale makes each one refetch the next time it's on screen.
  *
  * Mutations call it as `onSuccess: () => void invalidateStock(...)`. The
@@ -14,7 +15,8 @@ import type { Paginated, Resource, StockLevel, StockStatus, StockTransfer } from
  */
 export function invalidateStock(queryClient: QueryClient, predicate?: (query: Query) => boolean) {
   return Promise.all(
-    ['products', 'stock-levels', 'warehouses', 'stock-transfers'].map((key) =>
+    // Orders and purchase orders too: selling or receiving changes both their status and the stock
+    ['products', 'stock-levels', 'warehouses', 'stock-transfers', 'purchase-orders', 'reorder-suggestions', 'orders'].map((key) =>
       queryClient.invalidateQueries({ queryKey: [key], predicate }),
     ),
   )

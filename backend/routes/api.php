@@ -2,8 +2,12 @@
 
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\CategoryController;
+use App\Http\Controllers\CustomerController;
+use App\Http\Controllers\OrderController;
 use App\Http\Controllers\ProductController;
 use App\Http\Controllers\ProductMovementController;
+use App\Http\Controllers\PurchaseOrderController;
+use App\Http\Controllers\ReorderSuggestionController;
 use App\Http\Controllers\StockAdjustmentController;
 use App\Http\Controllers\StockLevelController;
 use App\Http\Controllers\StockTransferController;
@@ -41,4 +45,20 @@ Route::middleware('auth:sanctum')->group(function () {
     Route::patch('/stock-levels/{stockLevel}', [StockLevelController::class, 'update']);
     Route::post('/stock-adjustments', StockAdjustmentController::class);
     Route::apiResource('stock-transfers', StockTransferController::class)->only(['index', 'show', 'store']);
+
+    // Purchasing. Each lifecycle step is its own POST, so each can have its own
+    // permission and its own rule in PurchaseOrderService.
+    Route::get('/reorder-suggestions', ReorderSuggestionController::class);
+    Route::apiResource('purchase-orders', PurchaseOrderController::class)->except('destroy');
+    Route::post('/purchase-orders/{purchaseOrder}/submit', [PurchaseOrderController::class, 'submit']);
+    Route::post('/purchase-orders/{purchaseOrder}/receive', [PurchaseOrderController::class, 'receive']);
+    Route::post('/purchase-orders/{purchaseOrder}/cancel', [PurchaseOrderController::class, 'cancel']);
+
+    // Sales. No update or delete: an order changes only through these steps.
+    Route::get('/customers', CustomerController::class);
+    Route::apiResource('orders', OrderController::class)->only(['index', 'show', 'store']);
+    Route::post('/orders/{order}/pay', [OrderController::class, 'pay']);
+    Route::post('/orders/{order}/fulfil', [OrderController::class, 'fulfil']);
+    Route::post('/orders/{order}/cancel', [OrderController::class, 'cancel']);
+    Route::post('/orders/{order}/refund', [OrderController::class, 'refund']);
 });

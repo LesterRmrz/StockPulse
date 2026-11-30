@@ -107,6 +107,13 @@ class StockApiTest extends TestCase
 
         $this->actingAs($this->staff)->getJson('/api/stock-transfers')
             ->assertJsonPath('data.0.transfer_number', $response->json('data.transfer_number'));
+
+        // The detail lists what was moved, from where to where
+        $this->actingAs($this->staff)->getJson('/api/stock-transfers/'.$response->json('data.id'))
+            ->assertOk()
+            ->assertJsonPath('data.to.id', $to->id)
+            ->assertJsonPath('data.items.0.product.id', $this->level->product_id)
+            ->assertJsonPath('data.items.0.quantity', 8);
     }
 
     public function test_a_transfer_is_validated(): void

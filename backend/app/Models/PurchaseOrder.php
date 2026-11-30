@@ -11,7 +11,7 @@ use Illuminate\Database\Eloquent\Relations\MorphMany;
 
 #[Fillable([
     'po_number', 'supplier_id', 'warehouse_id', 'status', 'total',
-    'ordered_at', 'expected_at', 'received_at', 'created_by',
+    'ordered_at', 'expected_at', 'received_at', 'cancelled_at', 'created_by',
 ])]
 class PurchaseOrder extends Model
 {
@@ -23,6 +23,7 @@ class PurchaseOrder extends Model
             'ordered_at' => 'datetime',
             'expected_at' => 'date',
             'received_at' => 'datetime',
+            'cancelled_at' => 'datetime',
         ];
     }
 

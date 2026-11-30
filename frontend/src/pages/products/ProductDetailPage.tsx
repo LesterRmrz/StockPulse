@@ -10,11 +10,12 @@ import { Select } from '../../components/Field'
 import { PageHeader } from '../../components/PageHeader'
 import { Pagination } from '../../components/Pagination'
 import { EmptyState, ErrorState, Loading } from '../../components/States'
+import { Stat } from '../../components/Stat'
 import { InactiveBadge, StatusBadge } from '../../components/StatusBadge'
 import { table, TableCard, td, th, tr } from '../../components/Table'
 import { formatChange, formatDateTime, formatMargin, formatMoney, formatNumber } from '../../lib/format'
 import { MOVEMENT_LABELS } from '../../lib/movements'
-import type { MovementType, Product, StockLevel } from '../../lib/types'
+import type { MovementType, Product, StockLevel, StockMovement } from '../../lib/types'
 import { AdjustStockDialog, type AdjustTarget } from '../inventory/AdjustStockDialog'
 import { ReorderSettingsDialog } from '../inventory/ReorderSettingsDialog'
 
@@ -164,18 +165,6 @@ function ProductDetail({ product, refreshing }: { product: Product; refreshing: 
   )
 }
 
-function Stat({ label, value, highlight, small }: { label: string; value: string; highlight?: boolean; small?: boolean }) {
-  return (
-    <div className="rounded-xl border border-line bg-surface p-4">
-      <dt className="text-xs tracking-wide text-muted uppercase">{label}</dt>
-      {/* title shows the full text on hover when a long name is cut off */}
-      <dd title={value} className={`mt-1 truncate font-display font-semibold ${small ? 'text-base' : 'text-2xl'} ${highlight ? 'text-accent' : ''}`}>
-        {value}
-      </dd>
-    </div>
-  )
-}
-
 function MovementHistory({ product }: { product: Product }) {
   // Local state (not the URL): this is a section of the page, not the page itself
   const [filters, setFilters] = useState({ page: 1, warehouse_id: '', type: '' as '' | MovementType })
@@ -236,7 +225,9 @@ function MovementHistory({ product }: { product: Product }) {
                     {formatChange(movement.quantity_change)}
                   </td>
                   <td className={`${td} text-right`}>{formatNumber(movement.quantity_after)}</td>
-                  <td className={`${td} text-muted`}>{movement.reference?.label ?? '—'}</td>
+                  <td className={`${td} text-muted`}>
+                    <ReferenceLink reference={movement.reference} />
+                  </td>
                   <td className={`${td} max-w-64 truncate text-muted`} title={movement.note ?? undefined}>
                     {[movement.user, movement.note].filter(Boolean).join(' · ') || '—'}
                   </td>
@@ -248,5 +239,20 @@ function MovementHistory({ product }: { product: Product }) {
       </TableCard>
       {data && <Pagination meta={data.meta} onPage={(page) => setFilters({ ...filters, page })} />}
     </>
+  )
+}
+
+/** "SP-12345" links to the order, "PO-1042" to the purchase order. Transfers have no page of their own. */
+function ReferenceLink({ reference }: { reference: StockMovement['reference'] }) {
+  if (!reference) return <>—</>
+
+  const path = reference.type === 'order' ? `/orders/${reference.id}` : reference.type === 'purchase_order' ? `/purchase-orders/${reference.id}` : null
+
+  return path ? (
+    <Link to={path} className="hover:text-accent hover:underline">
+      {reference.label}
+    </Link>
+  ) : (
+    <>{reference.label}</>
   )
 }

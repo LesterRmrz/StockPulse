@@ -4,7 +4,7 @@
 
 See [docs/PLAN.md](docs/PLAN.md) for the roadmap and [docs/DATABASE.md](docs/DATABASE.md) for the schema.
 How each milestone works, explained part by part: [M1: foundation](docs/M1-WALKTHROUGH.md),
-[M2: catalog and inventory](docs/M2-WALKTHROUGH.md).
+[M2: catalog and inventory](docs/M2-WALKTHROUGH.md), [M3: purchasing and sales](docs/M3-WALKTHROUGH.md).
 
 ## Features so far
 
@@ -13,6 +13,8 @@ How each milestone works, explained part by part: [M1: foundation](docs/M1-WALKT
 - Stock adjustments and transfers between warehouses, recorded in an append-only ledger
   (row-locked, so two people can never sell or move the same unit twice)
 - Full movement history per product: sales, receipts, returns, adjustments, transfers
+- Purchase orders with partial deliveries, and reorder suggestions that turn low stock into draft orders
+- Sales orders: stock is reserved the moment an order is placed, and returned on cancellation or refund
 - Roles: admin, manager and staff, each with their own permissions, plus one-click demo accounts
 
 <!-- Add a screenshot here once there's something to show:
