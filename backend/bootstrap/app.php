@@ -13,6 +13,13 @@ return Application::configure(basePath: dirname(__DIR__))
         commands: __DIR__.'/../routes/console.php',
         health: '/up',
     )
+    // Private channel rules (routes/channels.php) and the route browsers use to
+    // join them: POST /api/broadcasting/auth. Under /api with Sanctum, so it uses
+    // the same session cookie as every other API call.
+    ->withBroadcasting(
+        __DIR__.'/../routes/channels.php',
+        ['prefix' => 'api', 'middleware' => ['api', 'auth:sanctum']],
+    )
     ->withMiddleware(function (Middleware $middleware): void {
         // Sanctum SPA mode: requests coming from our own frontend (the domains in
         // SANCTUM_STATEFUL_DOMAINS) get a session cookie + CSRF protection on /api

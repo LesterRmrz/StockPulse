@@ -8,6 +8,7 @@ use App\Http\Controllers\ProductController;
 use App\Http\Controllers\ProductMovementController;
 use App\Http\Controllers\PurchaseOrderController;
 use App\Http\Controllers\ReorderSuggestionController;
+use App\Http\Controllers\SimulatorController;
 use App\Http\Controllers\StockAdjustmentController;
 use App\Http\Controllers\StockLevelController;
 use App\Http\Controllers\StockTransferController;
@@ -61,4 +62,8 @@ Route::middleware('auth:sanctum')->group(function () {
     Route::post('/orders/{order}/fulfil', [OrderController::class, 'fulfil']);
     Route::post('/orders/{order}/cancel', [OrderController::class, 'cancel']);
     Route::post('/orders/{order}/refund', [OrderController::class, 'refund']);
+
+    // The order simulator (M4): see its status, start/stop it, change its speed
+    Route::get('/simulator', [SimulatorController::class, 'show']);
+    Route::put('/simulator', [SimulatorController::class, 'update']);
 });

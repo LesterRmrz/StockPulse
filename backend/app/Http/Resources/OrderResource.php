@@ -28,6 +28,8 @@ class OrderResource extends JsonResource
                 'id' => $this->warehouse->id,
                 'code' => $this->warehouse->code,
             ]),
+            // Who placed it: a person, "Order simulator", or null (seeded history)
+            'placed_by' => $this->whenLoaded('user', fn () => $this->user?->name),
             'subtotal' => $this->subtotal,
             'shipping_fee' => $this->shipping_fee,
             'total' => $this->total,

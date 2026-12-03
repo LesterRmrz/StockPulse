@@ -12,7 +12,7 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Relations\MorphMany;
 
 #[Fillable([
-    'order_number', 'customer_id', 'warehouse_id', 'channel', 'status',
+    'order_number', 'customer_id', 'warehouse_id', 'user_id', 'channel', 'status',
     'subtotal', 'shipping_fee', 'total', 'placed_at', 'fulfilled_at', 'cancelled_at', 'refunded_at',
 ])]
 class Order extends Model
@@ -57,6 +57,12 @@ class Order extends Model
     public function warehouse(): BelongsTo
     {
         return $this->belongsTo(Warehouse::class);
+    }
+
+    /** Who placed it. Null for the seeded history. */
+    public function user(): BelongsTo
+    {
+        return $this->belongsTo(User::class);
     }
 
     public function items(): HasMany

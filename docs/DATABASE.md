@@ -14,6 +14,7 @@ erDiagram
     users ||--o{ stock_movements : "made (optional)"
     users ||--o{ purchase_orders : "created (optional)"
     users ||--o{ stock_transfers : "requested (optional)"
+    users ||--o{ orders : "placed (optional)"
 
     categories ||--o{ categories : "parent of"
     categories ||--o{ products : contains
@@ -60,7 +61,7 @@ How to read the crow's-foot notation: `||--o{` means "one to zero-or-many", `||-
 | `stock_transfers` / `_items` | Moving stock between warehouses | Writes `transfer_out` + `transfer_in` movements |
 | `purchase_orders` / `_items` | Buying stock from a supplier | `quantity_received` allows partial deliveries. Timestamps per step: `ordered_at`, `received_at`, `cancelled_at` (M3) |
 | `customers` | A (simulated) buyer | |
-| `orders` / `order_items` | A sale | Items copy `unit_price` and `unit_cost` at the time of sale. Timestamps per step: `placed_at`, `fulfilled_at`, `cancelled_at`, `refunded_at` (M3) |
+| `orders` / `order_items` | A sale | Items copy `unit_price` and `unit_cost` at the time of sale. Timestamps per step: `placed_at`, `fulfilled_at`, `cancelled_at`, `refunded_at` (M3). `user_id` = who placed it: a person, the *Order simulator* user, or null for the seeded history (M4) |
 
 ## The inventory rule
 

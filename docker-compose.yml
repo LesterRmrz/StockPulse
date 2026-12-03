@@ -1,21 +1,28 @@
+# The Laravel containers (php, queue, scheduler, reverb) all run the same image
+# and code; only the command differs. "x-laravel" is a YAML anchor: each of them
+# copies these settings with "<<: *laravel" instead of repeating them.
+x-laravel: &laravel
+  # Built from docker/php/Dockerfile (PHP 8.4 + pdo_mysql + Composer)
+  build: ./docker/php
+  image: stockpulse-php
+  volumes:
+    - .:/var/www/html
+    # Composer packages live in a Docker volume, not the shared Windows folder.
+    # Laravel reads thousands of vendor files per request, and reading them
+    # across the Windows <-> Linux boundary is what made the API slow.
+    # Your own code stays in the shared folder, so edits still apply instantly.
+    # Fill it with: docker compose run --rm php composer install
+    - backend_vendor:/var/www/html/backend/vendor
+    # Turns on OPcache for the dev server (see the file for why)
+    - ./docker/php/dev.ini:/usr/local/etc/php/conf.d/zz-dev.ini:ro
+  working_dir: /var/www/html/backend
+  depends_on:
+    - mysql
+  tty: true
+
 services:
   php:
-    # Built from docker/php/Dockerfile (PHP 8.4 + pdo_mysql + Composer)
-    build: ./docker/php
-    volumes:
-      - .:/var/www/html
-      # Composer packages live in a Docker volume, not the shared Windows folder.
-      # Laravel reads thousands of vendor files per request, and reading them
-      # across the Windows <-> Linux boundary is what made the API slow.
-      # Your own code stays in the shared folder, so edits still apply instantly.
-      # Fill it with: docker compose run --rm php composer install
-      - backend_vendor:/var/www/html/backend/vendor
-      # Turns on OPcache for the dev server (see the file for why)
-      - ./docker/php/dev.ini:/usr/local/etc/php/conf.d/zz-dev.ini:ro
-    working_dir: /var/www/html/backend
-    depends_on:
-      - mysql
-    tty: true
+    <<: *laravel
     environment:
       # PHP's built-in server handles one request at a time by default. With 4
       # workers, a page that loads 3 lists at once doesn't wait for each in turn.
@@ -24,6 +31,31 @@ services:
     command: php artisan serve --host=0.0.0.0 --port=8000
     ports:
       - "8000:8000"
+
+  # Runs queued jobs: the order simulator and the broadcasts sent to Reverb.
+  # Two copies, so two simulated orders can really run at the same time
+  # (that's what proves the stock row locks work).
+  # It loads the code once at start: after changing a job or event, run
+  #   docker compose restart queue
+  queue:
+    <<: *laravel
+    command: php artisan queue:work --sleep=1 --tries=3 --max-time=3600
+    restart: unless-stopped
+    deploy:
+      replicas: 2
+
+  # Laravel's scheduler (routes/console.php): starts the simulator's tick every second.
+  scheduler:
+    <<: *laravel
+    command: php artisan schedule:work
+    restart: unless-stopped
+
+  # Reverb: the WebSocket server. Browsers connect to it through Vite's proxy
+  # (/app on port 5173); Laravel sends it events at http://reverb:8080.
+  reverb:
+    <<: *laravel
+    command: php artisan reverb:start --host=0.0.0.0 --port=8080
+    restart: unless-stopped
 
   mysql:
     image: mysql:8.0
@@ -53,6 +85,7 @@ services:
       - "5173:5173"
     depends_on:
       - php
+      - reverb
 
 volumes:
   mysql_data:

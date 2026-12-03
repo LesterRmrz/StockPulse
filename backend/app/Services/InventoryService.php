@@ -3,7 +3,10 @@
 namespace App\Services;
 
 use App\Enums\MovementType;
+use App\Enums\StockStatus;
 use App\Enums\TransferStatus;
+use App\Events\LowStockDetected;
+use App\Events\StockLevelChanged;
 use App\Exceptions\InsufficientStockException;
 use App\Models\Product;
 use App\Models\StockLevel;
@@ -238,7 +241,8 @@ class InventoryService
         ?Model $reference = null,
         ?string $unitCost = null,
     ): StockMovement {
-        $newQuantity = $level->quantity + $change;
+        $oldQuantity = $level->quantity;
+        $newQuantity = $oldQuantity + $change;
 
         if ($newQuantity < 0) {
             throw new InsufficientStockException($level, $change);
@@ -258,6 +262,16 @@ class InventoryService
         ]);
         $movement->reference()->associate($reference);
         $movement->save();
+
+        // Tell open screens (M4). Both events wait for the transaction to commit,
+        // so a rolled-back order never announces stock that didn't really move.
+        StockLevelChanged::dispatch($movement);
+
+        $before = StockStatus::for($oldQuantity, $level->reorder_point);
+        $after = StockStatus::for($newQuantity, $level->reorder_point);
+        if ($after->isWorseThan($before)) {
+            LowStockDetected::dispatch($level, $after, $newQuantity);
+        }
 
         return $movement;
     }

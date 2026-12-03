@@ -77,10 +77,10 @@ Rules:
 
 1. **All stock changes go through one `InventoryService`.** Nothing else writes to `stock_levels` directly. Each change writes the ledger row and updates the level in a single DB transaction.
 2. **Prevent overselling with row locks.** Stock is deducted when an order is **placed** (not when it ships): placing an order locks the stock row (`SELECT … FOR UPDATE`), checks quantity and deducts in one transaction. Cancelling or refunding writes a `return` movement that puts the stock back. The simulator places orders concurrently, so this is exercised for real.
-3. **The simulator uses the real code path.** A queued job creates orders through the same `OrderService` a human would use. It picks products weighted by popularity, chooses a warehouse with stock, and backorders or cancels when nothing is available. Admins can start, stop and set its speed from the UI.
-4. **Real-time events through Laravel Reverb:**
+3. **The simulator uses the real code path.** A queued job creates orders through the same `OrderService` a human would use. It picks products weighted by popularity, chooses a warehouse with stock, and records a lost sale when nothing is available. Admins and managers can start, stop and set its speed from the UI (managers too, because the public demo signs in as a manager); it switches itself off after 30 minutes.
+4. **Real-time events through Laravel Reverb** (queued, and only sent after the database transaction commits):
    - `StockLevelChanged` and `LowStockDetected` on a `warehouse.{id}` channel
-   - `OrderPlaced` on a `dashboard` channel
+   - `OrderPlaced`, `OrderStatusChanged` and `SimulatorUpdated` on a `dashboard` channel
 
    The frontend listens with Laravel Echo and updates KPIs, tables and alert toasts live.
 5. **Demo mode.** "Log in as Manager / Staff" demo buttons, destructive actions blocked for demo users, and a nightly database reset.
@@ -130,10 +130,11 @@ Rules:
 - [x] Low-stock detection → "suggest PO" action (Reorder suggestions → Create draft)
 - [x] Feature tests for both lifecycles (23 new, 100 in total)
 
-### M4 — Simulator and real-time
-- [ ] Simulator job, its controls, and Docker services for the queue worker and scheduler
-- [ ] Reverb container, broadcast events, Echo on the frontend
-- [ ] Live activity feed and alert toasts
+### M4 — Simulator and real-time ✅ (walkthrough: [docs/M4-WALKTHROUGH.md](M4-WALKTHROUGH.md))
+- [x] Simulator job, its controls, and Docker services for the queue worker (two copies) and scheduler
+- [x] Reverb container, broadcast events, Echo on the frontend
+- [x] Live activity feed and alert toasts
+- [x] Feature tests for the simulator and the events (16 new, 116 in total)
 
 ### M5 — Analytics
 - [ ] Nightly `daily_product_stats` rollup job
