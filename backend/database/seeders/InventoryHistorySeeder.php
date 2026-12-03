@@ -12,6 +12,7 @@ use App\Models\Product;
 use App\Models\StockMovement;
 use App\Models\Supplier;
 use App\Models\Warehouse;
+use App\Support\Demand;
 use Illuminate\Database\Seeder;
 use Illuminate\Support\Facades\DB;
 use RuntimeException;
@@ -43,11 +44,11 @@ class InventoryHistorySeeder extends Seeder
 
     private const WAREHOUSE_SHARE = ['MNL-01' => .5, 'CEB-01' => .3, 'DVO-01' => .2];
 
-    private const LINES_PER_ORDER = [1 => 55, 2 => 28, 3 => 12, 4 => 5];
+    private const LINES_PER_ORDER = Demand::LINES_PER_ORDER;
 
-    private const UNITS_PER_LINE = [1 => 70, 2 => 22, 3 => 8];
+    private const UNITS_PER_LINE = Demand::UNITS_PER_LINE;
 
-    private const CHANNELS = ['web' => 60, 'marketplace' => 30, 'pos' => 10];
+    private const CHANNELS = Demand::CHANNELS;
 
     private int $now;
 

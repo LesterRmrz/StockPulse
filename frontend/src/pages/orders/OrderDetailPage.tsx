@@ -172,6 +172,11 @@ function Timeline({ order }: { order: Order }) {
           {formatDateTime(order.refundable_until)}
         </li>
       )}
+      {order.placed_by && (
+        <li>
+          <span className="text-muted">Placed by:</span> {order.placed_by}
+        </li>
+      )}
       {order.customer && (
         <li>
           <span className="text-muted">Customer:</span> {order.customer.email}

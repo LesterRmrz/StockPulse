@@ -1,6 +1,6 @@
 import { createBrowserRouter } from 'react-router-dom'
 import { GuestOnly, RequireAuth } from './auth/guards'
-import { AppLayout } from './layouts/AppLayout'
+import { AppShell } from './layouts/AppLayout'
 import { NAV_ITEMS } from './navigation'
 import { CategoriesPage } from './pages/CategoriesPage'
 import { ComingSoonPage } from './pages/ComingSoonPage'
@@ -21,22 +21,24 @@ import { PurchaseOrderDetailPage } from './pages/purchasing/PurchaseOrderDetailP
 import { PurchaseOrderFormPage } from './pages/purchasing/PurchaseOrderFormPage'
 import { PurchaseOrdersPage } from './pages/purchasing/PurchaseOrdersPage'
 import { PurchasingLayout } from './pages/purchasing/PurchasingLayout'
+import { SimulatorPage } from './pages/simulator/SimulatorPage'
 import { ReorderSuggestionsPage } from './pages/purchasing/ReorderSuggestionsPage'
 import { SuppliersPage } from './pages/SuppliersPage'
 import { WarehousesPage } from './pages/WarehousesPage'
 
 /** Menu items that have a real page. The rest still get a ComingSoonPage. */
-const BUILT = ['/', '/products', '/categories', '/inventory', '/warehouses', '/suppliers', '/purchase-orders', '/orders']
+const BUILT = ['/', '/products', '/categories', '/inventory', '/warehouses', '/suppliers', '/purchase-orders', '/orders', '/simulator']
 
 /**
  * Route tree:
  *
  *   /login                         GuestOnly -> LoginPage
- *   everything else                RequireAuth -> AppLayout (sidebar) -> page
+ *   everything else                RequireAuth -> AppShell (toasts + real-time) -> AppLayout (sidebar) -> page
  *     /products, /products/new, /products/:id, /products/:id/edit
  *     /inventory (tabs: stock levels | transfers), /inventory/transfers/new
  *     /purchase-orders (tabs: list | suggestions), /purchase-orders/new, /:id, /:id/edit
  *     /orders, /orders/new, /orders/:id
+ *     /simulator (controls + live activity)
  *     /categories, /suppliers, /warehouses
  */
 export const router = createBrowserRouter([
@@ -48,7 +50,7 @@ export const router = createBrowserRouter([
     element: <RequireAuth />,
     children: [
       {
-        element: <AppLayout />,
+        element: <AppShell />,
         children: [
           { index: true, element: <DashboardPage /> },
 
@@ -84,6 +86,8 @@ export const router = createBrowserRouter([
           { path: '/orders', element: <OrdersPage /> },
           { path: '/orders/new', element: <NewOrderPage /> },
           { path: '/orders/:id', element: <OrderDetailPage /> },
+
+          { path: '/simulator', element: <SimulatorPage /> },
 
           { path: '/categories', element: <CategoriesPage /> },
           { path: '/suppliers', element: <SuppliersPage /> },

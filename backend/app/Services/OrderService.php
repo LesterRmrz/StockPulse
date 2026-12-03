@@ -5,6 +5,8 @@ namespace App\Services;
 use App\Enums\MovementType;
 use App\Enums\OrderStatus;
 use App\Enums\SalesChannel;
+use App\Events\OrderPlaced;
+use App\Events\OrderStatusChanged;
 use App\Models\Order;
 use App\Models\Product;
 use App\Models\User;
@@ -52,6 +54,7 @@ class OrderService
                 'order_number' => 'TMP-'.Str::random(16),
                 'customer_id' => $data['customer_id'],
                 'warehouse_id' => $data['warehouse_id'],
+                'user_id' => $user?->id, // who placed it (a person, or the simulator's user)
                 'channel' => $channel,
                 'status' => ($data['paid'] ?? true) ? OrderStatus::Paid : OrderStatus::Pending,
                 'placed_at' => now(),
@@ -95,6 +98,9 @@ class OrderService
                 $unitCosts,
             );
 
+            // Sent after the commit (see the event), so only orders that really exist are announced
+            OrderPlaced::dispatch($order);
+
             return $order;
         });
     }
@@ -104,6 +110,7 @@ class OrderService
         return DB::transaction(function () use ($order) {
             $order = $this->lockAndCheck($order, fn (OrderStatus $s) => $s->canMarkPaid(), 'Only pending orders can be marked as paid.');
             $order->update(['status' => OrderStatus::Paid]);
+            OrderStatusChanged::dispatch($order);
 
             return $order;
         });
@@ -114,6 +121,7 @@ class OrderService
         return DB::transaction(function () use ($order) {
             $order = $this->lockAndCheck($order, fn (OrderStatus $s) => $s->canFulfil(), 'Only paid orders can be fulfilled.');
             $order->update(['status' => OrderStatus::Fulfilled, 'fulfilled_at' => now()]);
+            OrderStatusChanged::dispatch($order);
 
             return $order;
         });
@@ -127,6 +135,7 @@ class OrderService
 
             $this->returnStock($order, $user, 'Order cancelled');
             $order->update(['status' => OrderStatus::Cancelled, 'cancelled_at' => now()]);
+            OrderStatusChanged::dispatch($order);
 
             return $order;
         });
@@ -153,6 +162,7 @@ class OrderService
                 $this->returnStock($order, $user, 'Order refunded');
             }
             $order->update(['status' => OrderStatus::Refunded, 'refunded_at' => now()]);
+            OrderStatusChanged::dispatch($order);
 
             return $order;
         });

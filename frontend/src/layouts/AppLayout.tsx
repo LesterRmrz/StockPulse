@@ -5,6 +5,9 @@ import { useAuth } from '../auth/auth-context'
 import { Spinner } from '../components/Busy'
 import { Logo } from '../components/Logo'
 import { NAV_ITEMS } from '../navigation'
+import { LiveIndicator } from '../realtime/LiveIndicator'
+import { RealtimeProvider } from '../realtime/RealtimeProvider'
+import { ToastProvider } from '../toast/ToastProvider'
 
 /**
  * The shell around every logged-in page: black sidebar + content area.
@@ -71,13 +74,33 @@ export function AppLayout() {
           ))}
         </nav>
 
-        <UserCard />
+        <div className="mt-auto flex flex-col gap-3">
+          <div className="px-2">
+            <LiveIndicator />
+          </div>
+          <UserCard />
+        </div>
       </aside>
 
       <main className="min-w-0 flex-1 px-4 py-6 sm:px-8">
         <Outlet />
       </main>
     </div>
+  )
+}
+
+/**
+ * Real-time updates and toasts for every signed-in page. Here, not in main.tsx:
+ * this layout only exists while someone is signed in, so signing out also
+ * closes the WebSocket.
+ */
+export function AppShell() {
+  return (
+    <ToastProvider>
+      <RealtimeProvider>
+        <AppLayout />
+      </RealtimeProvider>
+    </ToastProvider>
   )
 }
 
@@ -94,7 +117,7 @@ function UserCard() {
   }
 
   return (
-    <div className="mt-auto flex flex-col gap-3 rounded-xl border border-line bg-surface p-3.5">
+    <div className="flex flex-col gap-3 rounded-xl border border-line bg-surface p-3.5">
       <div className="flex items-center gap-3">
         <span className="grid size-9 shrink-0 place-items-center rounded-full bg-surface-2 text-sm font-semibold" aria-hidden="true">
           {user.name.charAt(0)}

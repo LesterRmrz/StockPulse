@@ -4,7 +4,8 @@
 
 See [docs/PLAN.md](docs/PLAN.md) for the roadmap and [docs/DATABASE.md](docs/DATABASE.md) for the schema.
 How each milestone works, explained part by part: [M1: foundation](docs/M1-WALKTHROUGH.md),
-[M2: catalog and inventory](docs/M2-WALKTHROUGH.md), [M3: purchasing and sales](docs/M3-WALKTHROUGH.md).
+[M2: catalog and inventory](docs/M2-WALKTHROUGH.md), [M3: purchasing and sales](docs/M3-WALKTHROUGH.md),
+[M4: simulator and real-time](docs/M4-WALKTHROUGH.md).
 
 ## Features so far
 
@@ -15,6 +16,9 @@ How each milestone works, explained part by part: [M1: foundation](docs/M1-WALKT
 - Full movement history per product: sales, receipts, returns, adjustments, transfers
 - Purchase orders with partial deliveries, and reorder suggestions that turn low stock into draft orders
 - Sales orders: stock is reserved the moment an order is placed, and returned on cancellation or refund
+- An order simulator: pretend customers buying through the real order code, two at a time
+- Real-time updates over WebSockets (Laravel Reverb): lists refresh themselves, a live activity feed and
+  low-stock alerts
 - Roles: admin, manager and staff, each with their own permissions, plus one-click demo accounts
 
 <!-- Add a screenshot here once there's something to show:
@@ -25,8 +29,8 @@ How each milestone works, explained part by part: [M1: foundation](docs/M1-WALKT
 
 | Layer      | Technology                                   |
 |------------|----------------------------------------------|
-| Frontend   | React 19, TypeScript, Vite, Tailwind CSS, TanStack Query |
-| Backend    | Laravel 13 (PHP 8.4), Laravel Sanctum        |
+| Frontend   | React 19, TypeScript, Vite, Tailwind CSS, TanStack Query, Laravel Echo |
+| Backend    | Laravel 13 (PHP 8.4), Laravel Sanctum, Laravel Reverb (WebSockets) |
 | Database   | MySQL 8.0                                    |
 | Dev setup  | Docker Compose (everything runs in containers) |
 
@@ -65,7 +69,8 @@ The seeded accounts are listed in [docs/M1-WALKTHROUGH.md](docs/M1-WALKTHROUGH.m
 | http://localhost:5173      | The app (React frontend)            |
 | http://localhost:8000      | Laravel backend (API)               |
 
-The frontend forwards every `/api/...` request to Laravel through Vite's proxy, so the app only ever talks to port 5173.
+The frontend forwards every `/api/...` request to Laravel, and the `/app` WebSocket to Reverb, through Vite's proxy, so
+the app only ever talks to port 5173.
 
 ## Common commands
 
@@ -74,6 +79,8 @@ docker compose up -d            # start
 docker compose stop             # pause (keeps containers)
 docker compose down             # stop and remove containers (database is kept)
 docker compose logs -f php      # follow backend logs
+docker compose logs -f queue    # follow queued jobs (simulator ticks, broadcasts)
+docker compose restart queue    # after changing a job, event or service: the workers load code once
 
 docker compose exec php php artisan <command>      # run Laravel commands
 docker compose exec php php artisan migrate:fresh --seed  # rebuild the database with fresh demo data
@@ -104,5 +111,5 @@ my-project/
 ├── docker/php/          # Dockerfile and dev PHP settings for the PHP container
 ├── docker/mysql/        # Creates the test database on first start
 ├── docs/                # Plan, database reference, milestone walkthroughs
-└── docker-compose.yml   # Defines the php, mysql and frontend services
+└── docker-compose.yml   # php (API), queue (x2), scheduler, reverb (WebSockets), mysql, frontend
 ```

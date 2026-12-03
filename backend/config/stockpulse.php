@@ -22,4 +22,19 @@ return [
         'password' => env('SEED_USER_PASSWORD', 'password'),
     ],
 
+    // The order simulator (M4): app/Services/OrderSimulator.php
+    'simulator' => [
+        // It switches itself off after this long, so it never runs all night by accident.
+        'max_minutes' => (int) env('SIMULATOR_MAX_MINUTES', 30),
+
+        // Percentage of orders placed as "pending" (paying later by bank transfer).
+        'pending_percent' => 8,
+
+        // Its paid orders are shipped (fulfilled) after this many seconds...
+        'ship_after_seconds' => 60,
+
+        // ...and pending ones are settled (paid, or cancelled) after this many.
+        'pay_within_seconds' => 120,
+    ],
+
 ];

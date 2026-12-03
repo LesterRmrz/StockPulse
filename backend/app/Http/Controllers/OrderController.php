@@ -51,6 +51,7 @@ class OrderController extends Controller
         return new OrderResource($order->load([
             'customer:id,name,email,city',
             'warehouse:id,code',
+            'user:id,name',
             'items.product' => fn ($q) => $q->withTrashed()->select('id', 'sku', 'name'),
             // The ledger rows this order caused: the sale, and any return
             'stockMovements' => fn ($q) => $q->with(['user:id,name', 'warehouse:id,code', 'product' => fn ($p) => $p->withTrashed()])->latest('id'),

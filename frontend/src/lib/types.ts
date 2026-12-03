@@ -17,6 +17,8 @@ export interface Abilities {
   place_orders: boolean
   /** Cancel and refund sales orders */
   cancel_orders: boolean
+  /** Start, stop and change the speed of the order simulator */
+  control_simulator: boolean
 }
 
 export interface User {
@@ -187,6 +189,8 @@ export interface Order {
   channel: SalesChannel
   customer?: Customer
   warehouse?: { id: number; code: string }
+  /** Detail only. A person's name, "Order simulator", or null for the seeded history */
+  placed_by?: string | null
   subtotal: string
   shipping_fee: string
   total: string

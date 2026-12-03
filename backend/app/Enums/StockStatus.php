@@ -27,4 +27,20 @@ enum StockStatus: string
             default => self::Ok,
         };
     }
+
+    /** ok (0) < low (1) < critical (2) < out (3) */
+    public function isWorseThan(self $other): bool
+    {
+        return $this->severity() > $other->severity();
+    }
+
+    private function severity(): int
+    {
+        return match ($this) {
+            self::Ok => 0,
+            self::Low => 1,
+            self::Critical => 2,
+            self::Out => 3,
+        };
+    }
 }
