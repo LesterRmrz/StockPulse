@@ -1,13 +1,16 @@
 <?php
 
+use App\Http\Controllers\AnalyticsController;
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\CategoryController;
 use App\Http\Controllers\CustomerController;
+use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\OrderController;
 use App\Http\Controllers\ProductController;
 use App\Http\Controllers\ProductMovementController;
 use App\Http\Controllers\PurchaseOrderController;
 use App\Http\Controllers\ReorderSuggestionController;
+use App\Http\Controllers\ReportController;
 use App\Http\Controllers\SimulatorController;
 use App\Http\Controllers\StockAdjustmentController;
 use App\Http\Controllers\StockLevelController;
@@ -62,6 +65,12 @@ Route::middleware('auth:sanctum')->group(function () {
     Route::post('/orders/{order}/fulfil', [OrderController::class, 'fulfil']);
     Route::post('/orders/{order}/cancel', [OrderController::class, 'cancel']);
     Route::post('/orders/{order}/refund', [OrderController::class, 'refund']);
+
+    // Analytics (M5). Filters on all of them: ?days=7|30|90&warehouse_id=
+    Route::get('/dashboard', DashboardController::class);
+    Route::get('/analytics', AnalyticsController::class);
+    Route::get('/reports/sales.csv', [ReportController::class, 'sales']);
+    Route::get('/reports/products.csv', [ReportController::class, 'products']);
 
     // The order simulator (M4): see its status, start/stop it, change its speed
     Route::get('/simulator', [SimulatorController::class, 'show']);

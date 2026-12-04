@@ -5,7 +5,7 @@
 See [docs/PLAN.md](docs/PLAN.md) for the roadmap and [docs/DATABASE.md](docs/DATABASE.md) for the schema.
 How each milestone works, explained part by part: [M1: foundation](docs/M1-WALKTHROUGH.md),
 [M2: catalog and inventory](docs/M2-WALKTHROUGH.md), [M3: purchasing and sales](docs/M3-WALKTHROUGH.md),
-[M4: simulator and real-time](docs/M4-WALKTHROUGH.md).
+[M4: simulator and real-time](docs/M4-WALKTHROUGH.md), [M5: analytics](docs/M5-WALKTHROUGH.md).
 
 ## Features so far
 
@@ -19,6 +19,8 @@ How each milestone works, explained part by part: [M1: foundation](docs/M1-WALKT
 - An order simulator: pretend customers buying through the real order code, two at a time
 - Real-time updates over WebSockets (Laravel Reverb): lists refresh themselves, a live activity feed and
   low-stock alerts
+- A dashboard and analytics page: sales and profit trends, best sellers, stock value, turnover and
+  days of stock left, from a nightly daily rollup; CSV export
 - Roles: admin, manager and staff, each with their own permissions, plus one-click demo accounts
 
 <!-- Add a screenshot here once there's something to show:
@@ -80,6 +82,7 @@ docker compose stop             # pause (keeps containers)
 docker compose down             # stop and remove containers (database is kept)
 docker compose logs -f php      # follow backend logs
 docker compose logs -f queue    # follow queued jobs (simulator ticks, broadcasts)
+docker compose exec php php artisan stats:rollup --days=90  # rebuild the dashboard history (the nightly job does 35 days)
 docker compose restart queue    # after changing a job, event or service: the workers load code once
 
 docker compose exec php php artisan <command>      # run Laravel commands

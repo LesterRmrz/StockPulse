@@ -19,6 +19,15 @@
   --color-warning: #fb923c;     /* low stock (orange, so it never blends with the brand yellow) */
   --color-danger: #f87171;      /* critical / errors */
 
+  /* Chart series (M5). Checked with the dataviz palette validator on the dark
+     card colour: lightness, colour-blind separation and contrast all pass.
+     The brand yellow is too light to sit next to a second series, so sales use
+     a deeper amber of the same family. */
+  --color-chart-sales: #d28e05;
+  --color-chart-profit: #338ced;
+  --color-chart-stock: #00a888;
+  --color-chart-grid: #26262a;
+
   --font-sans: "Inter", ui-sans-serif, system-ui, sans-serif;
   --font-display: "Space Grotesk", "Inter", ui-sans-serif, sans-serif;
 

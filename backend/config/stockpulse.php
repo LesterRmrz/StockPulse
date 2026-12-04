@@ -22,6 +22,20 @@ return [
         'password' => env('SEED_USER_PASSWORD', 'password'),
     ],
 
+    // Where the shop is. The database stores UTC; analytics cut days at midnight
+    // in this timezone, so "today" and "last 7 days" match the shop's own calendar.
+    'timezone' => env('REPORT_TIMEZONE', 'Asia/Manila'),
+
+    // Analytics (M5): app/Services/DailyStatsRollup.php
+    'stats' => [
+        // The nightly rollup recomputes this many past days, not just yesterday:
+        // a refund (allowed for 30 days) changes the day its order was placed.
+        'recompute_days' => 35,
+
+        // Today's rows are recomputed when a report is opened, at most this often.
+        'today_refresh_seconds' => 5,
+    ],
+
     // The order simulator (M4): app/Services/OrderSimulator.php
     'simulator' => [
         // It switches itself off after this long, so it never runs all night by accident.

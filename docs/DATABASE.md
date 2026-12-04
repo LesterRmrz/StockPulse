@@ -42,6 +42,9 @@ erDiagram
     orders ||--o{ stock_movements : "reference (polymorphic)"
     purchase_orders ||--o{ stock_movements : "reference (polymorphic)"
     stock_transfers ||--o{ stock_movements : "reference (polymorphic)"
+
+    products ||--o{ daily_product_stats : "summarised in"
+    warehouses ||--o{ daily_product_stats : ""
 ```
 
 How to read the crow's-foot notation: `||--o{` means "one to zero-or-many", `||--|{` means "one to one-or-many"
@@ -62,6 +65,11 @@ How to read the crow's-foot notation: `||--o{` means "one to zero-or-many", `||-
 | `purchase_orders` / `_items` | Buying stock from a supplier | `quantity_received` allows partial deliveries. Timestamps per step: `ordered_at`, `received_at`, `cancelled_at` (M3) |
 | `customers` | A (simulated) buyer | |
 | `orders` / `order_items` | A sale | Items copy `unit_price` and `unit_cost` at the time of sale. Timestamps per step: `placed_at`, `fulfilled_at`, `cancelled_at`, `refunded_at` (M3). `user_id` = who placed it: a person, the *Order simulator* user, or null for the seeded history (M4) |
+| `daily_product_stats` | One day, one product, one warehouse (M5) | **Derived, rebuildable:** units sold, revenue and cost of orders placed that day (not cancelled or refunded), plus the stock left at the end of the day. `date` is a day in the shop's timezone (`config/stockpulse.php`). Unique per (date, product, warehouse). Rebuild with `php artisan stats:rollup --days=90` |
+
+**Timestamps are UTC; reports use the shop's day.** Every `*_at` column is stored in UTC. Analytics cut days at
+midnight in `Asia/Manila` (16:00 UTC), so an order placed at 00:30 Manila time counts toward that Manila day, even
+though its UTC date is the day before. `App\Support\ReportPeriod` does the conversion.
 
 ## The inventory rule
 
@@ -95,6 +103,7 @@ WHERE COALESCE(m.total, 0) <> sl.quantity;
 | `*_items` → their header (order, PO, transfer) | cascade | Lines can't exist without their header |
 | `*.user_id`, `created_by` | set null | Deleting a user keeps their records, just without a name |
 | `categories.parent_id`, `products.default_supplier_id` | set null | Optional links |
+| `daily_product_stats` → `products`, `warehouses` | cascade | Derived data: the rollup can rebuild it |
 
 ## Indexes (beyond primary and foreign keys)
 
@@ -105,6 +114,8 @@ WHERE COALESCE(m.total, 0) <> sl.quantity;
 | `orders (placed_at)`, `(status, placed_at)`, `(warehouse_id, placed_at)` | Dashboard and order lists |
 | `stock_levels (warehouse_id, quantity)` | Low-stock lists per warehouse |
 | `products (name)` | Search by name |
+| `daily_product_stats (date, product_id, warehouse_id)` unique | One row per day per stock row; dashboard ranges by date |
+| `daily_product_stats (product_id, date)`, `(warehouse_id, date)` | Per-product numbers, and the warehouse filter |
 
 ## Stock status
 
