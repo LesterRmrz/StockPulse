@@ -2,30 +2,55 @@
 
 > A full-stack enterprise e-commerce dashboard and inventory manager built with React, TypeScript, Tailwind CSS, and Laravel. Features real-time stock analytics, relational database architecture, and containerized deployment with Docker.
 
-See [docs/PLAN.md](docs/PLAN.md) for the roadmap and [docs/DATABASE.md](docs/DATABASE.md) for the schema.
-How each milestone works, explained part by part: [M1: foundation](docs/M1-WALKTHROUGH.md),
-[M2: catalog and inventory](docs/M2-WALKTHROUGH.md), [M3: purchasing and sales](docs/M3-WALKTHROUGH.md),
-[M4: simulator and real-time](docs/M4-WALKTHROUGH.md), [M5: analytics](docs/M5-WALKTHROUGH.md).
+![The StockPulse dashboard: sales, gross profit, orders, stock value and a daily sales and profit chart](docs/screenshots/dashboard.png)
 
-## Features so far
+**Status:** milestones 1–5 are done. It runs locally with one `docker compose up` (see [Getting started](#getting-started));
+a hosted live demo comes with milestone 6.
 
+## Live updates
+
+![The order simulator running: new orders appear in the live feed and the dashboard figures update by themselves](docs/screenshots/live.gif)
+
+A built-in order simulator plays pretend customers who buy through the real order code. Every sale, delivery and
+stock change is broadcast over WebSockets (Laravel Reverb), so every open page updates itself without a reload.
+
+## Features
+
+**Inventory**
 - Product catalog with categories (one level of subcategories) and suppliers: search, filters, pagination
 - Stock per product per warehouse, with low / critical / out-of-stock status
 - Stock adjustments and transfers between warehouses, recorded in an append-only ledger
   (row-locked, so two people can never sell or move the same unit twice)
 - Full movement history per product: sales, receipts, returns, adjustments, transfers
+
+**Buying and selling**
 - Purchase orders with partial deliveries, and reorder suggestions that turn low stock into draft orders
 - Sales orders: stock is reserved the moment an order is placed, and returned on cancellation or refund
+
+**Real time**
 - An order simulator: pretend customers buying through the real order code, two at a time
-- Real-time updates over WebSockets (Laravel Reverb): lists refresh themselves, a live activity feed and
-  low-stock alerts
-- A dashboard and analytics page: sales and profit trends, best sellers, stock value, turnover and
-  days of stock left, from a nightly daily rollup; CSV export
+- Lists refresh themselves, plus a live activity feed and low-stock alerts
+
+**Analytics**
+- Dashboard and analytics page: sales and profit trends, sales by channel and category, best sellers,
+  stock value, turnover and days of stock left
+- Built from a nightly daily rollup, with today kept current; CSV export
+
+**Access**
 - Roles: admin, manager and staff, each with their own permissions, plus one-click demo accounts
 
-<!-- Add a screenshot here once there's something to show:
-![Screenshot](docs/screenshot.png)
--->
+## Screenshots
+
+| Analytics | Inventory | Purchase orders |
+|---|---|---|
+| ![Analytics page: KPIs, sales by channel and by category, CSV export buttons](docs/screenshots/analytics.png) | ![Inventory page: stock per product and warehouse, most urgent first, with out-of-stock and critical badges](docs/screenshots/inventory.png) | ![Purchase orders page: orders to suppliers with status, expected date and quantity received](docs/screenshots/purchase-orders.png) |
+
+## Docs
+
+- [docs/PLAN.md](docs/PLAN.md): the roadmap. [docs/DATABASE.md](docs/DATABASE.md): the schema.
+- How each milestone works, explained part by part: [M1: foundation](docs/M1-WALKTHROUGH.md),
+  [M2: catalog and inventory](docs/M2-WALKTHROUGH.md), [M3: purchasing and sales](docs/M3-WALKTHROUGH.md),
+  [M4: simulator and real-time](docs/M4-WALKTHROUGH.md), [M5: analytics](docs/M5-WALKTHROUGH.md).
 
 ## Tech stack
 
