@@ -69,7 +69,7 @@ Rules:
 
 | Table | Purpose |
 |---|---|
-| `daily_product_stats` | Rollup per date, product and warehouse: units_sold, revenue, cogs, closing_qty. Filled by a nightly job so dashboard charts don't scan raw orders. |
+| `daily_product_stats` | Rollup per date, product and warehouse: units_sold, revenue, cogs, closing_qty, closing_value. Filled by a nightly job so dashboard charts don't scan raw orders. Days are cut in the shop's timezone (`Asia/Manila`); timestamps stay UTC. |
 | `notifications` | Laravel's built-in table, used for low-stock alerts |
 | `activity_log` | Audit trail (e.g. spatie/laravel-activitylog) |
 
@@ -136,10 +136,12 @@ Rules:
 - [x] Live activity feed and alert toasts
 - [x] Feature tests for the simulator and the events (16 new, 116 in total)
 
-### M5 — Analytics
-- [ ] Nightly `daily_product_stats` rollup job
-- [ ] Dashboard: KPI cards, revenue trend, top sellers, stock value by warehouse, turnover, days of stock left
-- [ ] CSV export
+### M5 — Analytics ✅ (walkthrough: [docs/M5-WALKTHROUGH.md](M5-WALKTHROUGH.md))
+- [x] Nightly `daily_product_stats` rollup job (last 35 days each night, so late refunds are counted; today refreshed on demand)
+- [x] Dashboard: KPI cards, revenue trend, top sellers, stock value by warehouse, turnover, days of stock left
+- [x] Analytics page: sales by channel and category, a sortable product table
+- [x] CSV export (daily sales, products), managers and admins
+- [x] Feature tests for the rollup, the numbers and the exports (14 new, 130 in total)
 
 ### M6 — Ship it
 - [ ] Production Dockerfiles, Caddy config, prod Compose file

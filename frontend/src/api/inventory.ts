@@ -15,8 +15,9 @@ import type { Paginated, Resource, StockLevel, StockStatus, StockTransfer } from
  */
 export function invalidateStock(queryClient: QueryClient, predicate?: (query: Query) => boolean) {
   return Promise.all(
-    // Orders and purchase orders too: selling or receiving changes both their status and the stock
-    ['products', 'stock-levels', 'warehouses', 'stock-transfers', 'purchase-orders', 'reorder-suggestions', 'orders'].map((key) =>
+    // Orders and purchase orders too: selling or receiving changes both their status and the stock.
+    // Dashboard and analytics (M5): their sales and stock numbers move with every sale.
+    ['products', 'stock-levels', 'warehouses', 'stock-transfers', 'purchase-orders', 'reorder-suggestions', 'orders', 'dashboard', 'analytics'].map((key) =>
       queryClient.invalidateQueries({ queryKey: [key], predicate }),
     ),
   )

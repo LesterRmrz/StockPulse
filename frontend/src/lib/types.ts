@@ -19,6 +19,8 @@ export interface Abilities {
   cancel_orders: boolean
   /** Start, stop and change the speed of the order simulator */
   control_simulator: boolean
+  /** Download sales and product reports as CSV */
+  export_reports: boolean
 }
 
 export interface User {

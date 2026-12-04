@@ -22,6 +22,7 @@ class DatabaseSeeder extends Seeder
             CatalogSeeder::class,
             CustomerSeeder::class,
             InventoryHistorySeeder::class,
+            DailyStatsSeeder::class, // M5: charts need the history summarised per day
         ]);
     }
 }

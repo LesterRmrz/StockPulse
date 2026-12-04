@@ -84,4 +84,22 @@ class DatabaseSeederTest extends TestCase
             $this->assertGreaterThan(0, $po->stock_movements_count, "{$po->po_number} has no receipt movements");
         }
     }
+
+    /** M5: the dashboard's history is the seeded orders, summarised, not invented. */
+    public function test_daily_stats_cover_every_sale_and_todays_stock(): void
+    {
+        $sold = DB::table('order_items as oi')
+            ->join('orders as o', 'o.id', '=', 'oi.order_id')
+            ->whereNotIn('o.status', ['cancelled', 'refunded'])
+            ->selectRaw('SUM(oi.quantity) AS units, SUM(oi.line_total) AS revenue')
+            ->first();
+        $stats = DB::table('daily_product_stats')->selectRaw('SUM(units_sold) AS units, SUM(revenue) AS revenue')->first();
+
+        $this->assertEquals($sold->units, $stats->units);
+        $this->assertEquals($sold->revenue, $stats->revenue);
+        $this->assertEquals(
+            StockLevel::sum('quantity'),
+            DB::table('daily_product_stats')->where('date', DB::table('daily_product_stats')->max('date'))->sum('closing_qty'),
+        );
+    }
 }

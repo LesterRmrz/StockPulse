@@ -44,6 +44,10 @@ class AppServiceProvider extends ServiceProvider
         // what makes the demo come alive.
         Gate::define('control-simulator', fn (User $user) => $user->hasRole(Role::Admin, Role::Manager));
 
+        // Downloading sales and product reports as CSV (M5). Everyone can see the
+        // dashboards; taking the raw numbers out of the app is for managers and admins.
+        Gate::define('export-reports', fn (User $user) => $user->hasRole(Role::Admin, Role::Manager));
+
         // At most 5 login attempts per minute per email + IP address.
         RateLimiter::for('login', function (Request $request) {
             return Limit::perMinute(5)->by(strtolower((string) $request->input('email')).'|'.$request->ip());

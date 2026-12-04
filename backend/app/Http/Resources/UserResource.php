@@ -40,6 +40,7 @@ class UserResource extends JsonResource
                 'place_orders' => $this->resource->can('create', Order::class),
                 'cancel_orders' => $this->resource->can('cancel', Order::class),
                 'control_simulator' => $this->resource->can('control-simulator'),
+                'export_reports' => $this->resource->can('export-reports'),
             ],
         ];
     }

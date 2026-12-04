@@ -26,6 +26,12 @@ return Application::configure(basePath: dirname(__DIR__))
         // routes, so the React app logs in with a normal cookie, no tokens to store.
         $middleware->statefulApi();
 
+        // There is no Laravel login page: React shows it. Without this, a signed-out
+        // request that doesn't ask for JSON (an address typed into the browser) makes
+        // Laravel build a redirect to route('login'), which doesn't exist, and crash
+        // with a 500. Returning null means "no redirect", so it becomes a 401 JSON.
+        $middleware->redirectGuestsTo(fn () => null);
+
         // Use as ->middleware('role:admin,manager') on a route.
         $middleware->alias([
             'role' => EnsureUserHasRole::class,

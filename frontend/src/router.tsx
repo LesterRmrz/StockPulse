@@ -2,6 +2,7 @@ import { createBrowserRouter } from 'react-router-dom'
 import { GuestOnly, RequireAuth } from './auth/guards'
 import { AppShell } from './layouts/AppLayout'
 import { NAV_ITEMS } from './navigation'
+import { AnalyticsPage } from './pages/analytics/AnalyticsPage'
 import { CategoriesPage } from './pages/CategoriesPage'
 import { ComingSoonPage } from './pages/ComingSoonPage'
 import { DashboardPage } from './pages/DashboardPage'
@@ -27,7 +28,7 @@ import { SuppliersPage } from './pages/SuppliersPage'
 import { WarehousesPage } from './pages/WarehousesPage'
 
 /** Menu items that have a real page. The rest still get a ComingSoonPage. */
-const BUILT = ['/', '/products', '/categories', '/inventory', '/warehouses', '/suppliers', '/purchase-orders', '/orders', '/simulator']
+const BUILT = ['/', '/products', '/categories', '/inventory', '/warehouses', '/suppliers', '/purchase-orders', '/orders', '/simulator', '/analytics']
 
 /**
  * Route tree:
@@ -38,7 +39,7 @@ const BUILT = ['/', '/products', '/categories', '/inventory', '/warehouses', '/s
  *     /inventory (tabs: stock levels | transfers), /inventory/transfers/new
  *     /purchase-orders (tabs: list | suggestions), /purchase-orders/new, /:id, /:id/edit
  *     /orders, /orders/new, /orders/:id
- *     /simulator (controls + live activity)
+ *     /simulator (controls + live activity), /analytics
  *     /categories, /suppliers, /warehouses
  */
 export const router = createBrowserRouter([
@@ -88,6 +89,7 @@ export const router = createBrowserRouter([
           { path: '/orders/:id', element: <OrderDetailPage /> },
 
           { path: '/simulator', element: <SimulatorPage /> },
+          { path: '/analytics', element: <AnalyticsPage /> },
 
           { path: '/categories', element: <CategoriesPage /> },
           { path: '/suppliers', element: <SuppliersPage /> },
