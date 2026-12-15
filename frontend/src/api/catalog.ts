@@ -105,7 +105,8 @@ export function useSaveWarehouse() {
     onSuccess: () =>
       void Promise.all([
         ...['warehouses', 'stock-levels', 'products'].map((key) => queryClient.invalidateQueries({ queryKey: [key] })),
-        refreshUser(),
+        // The warehouse is already saved: if this fails, the buttons catch up on the next reload
+        refreshUser().catch(() => undefined),
       ]),
   })
 }

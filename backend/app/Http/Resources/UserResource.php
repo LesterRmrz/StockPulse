@@ -23,10 +23,11 @@ class UserResource extends JsonResource
         // The policies are asked about every warehouse below. Loading this user's
         // warehouses once lets User::worksAt() answer from memory: 2 queries in
         // total, instead of 2 per warehouse.
+        $loadedHere = ! $this->resource->relationLoaded('warehouses');
         $this->resource->loadMissing('warehouses');
         $warehouseIds = Warehouse::query()->orderBy('id')->pluck('id');
 
-        return [
+        $data = [
             'id' => $this->id,
             'name' => $this->name,
             'email' => $this->email,
@@ -58,5 +59,13 @@ class UserResource extends JsonResource
                 'export_reports' => $this->resource->can('export-reports'),
             ],
         ];
+
+        // Don't leave the list on the user: a later check on the same object
+        // (e.g. in a test, after attaching a warehouse) must not see a stale copy.
+        if ($loadedHere) {
+            $this->resource->unsetRelation('warehouses');
+        }
+
+        return $data;
     }
 }

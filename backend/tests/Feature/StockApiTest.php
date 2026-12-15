@@ -235,6 +235,26 @@ class StockApiTest extends TestCase
         $this->assertCount(1, $assignmentQueries);
     }
 
+    public function test_a_new_assignment_counts_straight_away_after_loading_the_current_user(): void
+    {
+        $elsewhere = StockLevel::factory()->create(['product_id' => $this->level->product_id, 'quantity' => 0]);
+
+        // /api/user loads the staff member's warehouses to answer for every warehouse...
+        $this->actingAs($this->staff)->fromSpa()->getJson('/api/user')->assertOk();
+        $this->assertFalse($this->staff->relationLoaded('warehouses'));
+
+        // ...but doesn't keep that list, so a warehouse assigned afterwards is allowed
+        $this->staff->warehouses()->attach($elsewhere->warehouse_id);
+
+        $this->actingAs($this->staff)->postJson('/api/stock-adjustments', [
+            'product_id' => $elsewhere->product_id,
+            'warehouse_id' => $elsewhere->warehouse_id,
+            'mode' => 'change',
+            'quantity' => 2,
+            'reason' => 'Found',
+        ])->assertOk();
+    }
+
     public function test_the_current_user_lists_the_warehouses_they_may_send_stock_from(): void
     {
         $elsewhere = Warehouse::factory()->create();

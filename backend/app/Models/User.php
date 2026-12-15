@@ -46,6 +46,8 @@ class User extends Authenticatable
      *
      * If the warehouses are already loaded (UserResource loads them once to
      * ask about every warehouse), this checks that list instead of querying.
+     * A loaded list can be out of date after attach()/detach() on the same
+     * object: call unsetRelation('warehouses') or load('warehouses') then.
      */
     public function worksAt(?int $warehouseId = null): bool
     {
