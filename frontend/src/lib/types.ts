@@ -7,7 +7,11 @@ export interface Abilities {
   manage_catalog: boolean
   manage_warehouses: boolean
   adjust_stock: boolean
+  /** Warehouses where this user may adjust stock (staff: only where they work) */
+  adjust_stock_warehouse_ids: number[]
   transfer_stock: boolean
+  /** Warehouses this user may send stock from (staff: only where they work) */
+  transfer_stock_from_warehouse_ids: number[]
   edit_reorder_settings: boolean
   /** Create, edit, send and cancel purchase orders; see reorder suggestions */
   manage_purchasing: boolean

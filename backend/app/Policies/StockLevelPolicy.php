@@ -13,10 +13,15 @@ class StockLevelPolicy
         return true;
     }
 
-    /** Recording a recount or damage is everyday warehouse work: every role. */
-    public function adjust(User $user): bool
+    /**
+     * Recording a recount or damage: admins and managers anywhere, staff only
+     * at the warehouses they work at (the user_warehouse table).
+     * $warehouseId is optional so the frontend can ask "may I adjust stock
+     * anywhere?" with can('adjust', StockLevel::class).
+     */
+    public function adjust(User $user, ?int $warehouseId = null): bool
     {
-        return true;
+        return $user->hasRole(Role::Admin, Role::Manager) || $user->worksAt($warehouseId);
     }
 
     /**

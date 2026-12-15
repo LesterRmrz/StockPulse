@@ -113,7 +113,7 @@ export function StockLevelsPage() {
                     <StatusBadge status={level.status} />
                   </td>
                   <td className={`${td} text-right`}>
-                    {user?.can.adjust_stock && level.warehouse?.is_active !== false && (
+                    {user?.can.adjust_stock_warehouse_ids.includes(level.warehouse_id) && level.warehouse?.is_active !== false && (
                       <Button
                         size="sm"
                         variant="ghost"

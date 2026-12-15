@@ -10,6 +10,8 @@ export interface AuthContextValue {
   login: (email: string, password: string, remember: boolean) => Promise<void>
   demoLogin: (role: Extract<Role, 'manager' | 'staff'>) => Promise<void>
   logout: () => Promise<void>
+  /** Ask GET /api/user again, e.g. after a new warehouse changes what the user may do */
+  refreshUser: () => Promise<void>
 }
 
 export const AuthContext = createContext<AuthContextValue | null>(null)

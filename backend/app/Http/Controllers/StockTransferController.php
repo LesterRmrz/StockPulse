@@ -37,9 +37,10 @@ class StockTransferController extends Controller
 
     public function store(StockTransferRequest $request, InventoryService $inventory): StockTransferResource
     {
-        Gate::authorize('create', StockTransfer::class);
-
         $data = $request->validated();
+
+        // Staff may only send stock from the warehouses they work at
+        Gate::authorize('create', [StockTransfer::class, $data['from_warehouse_id']]);
 
         $transfer = $inventory->transfer(
             $data['from_warehouse_id'],
