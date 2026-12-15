@@ -18,9 +18,10 @@ class StockAdjustmentController extends Controller
 {
     public function __invoke(StockAdjustmentRequest $request, InventoryService $inventory): StockLevelResource
     {
-        Gate::authorize('adjust', StockLevel::class);
-
         $data = $request->validated();
+
+        // Staff may only adjust stock at the warehouses they work at
+        Gate::authorize('adjust', [StockLevel::class, $data['warehouse_id']]);
 
         if ($data['mode'] === 'count') {
             $inventory->recount($data['product_id'], $data['warehouse_id'], $data['quantity'], $request->user(), $data['reason']);

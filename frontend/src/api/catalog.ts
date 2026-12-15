@@ -1,4 +1,5 @@
 import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
+import { useAuth } from '../auth/auth-context'
 import { api, cleanParams } from '../lib/api'
 import type { Category, Paginated, Resource, Supplier, Warehouse } from '../lib/types'
 
@@ -92,14 +93,20 @@ export function useWarehouses() {
 
 export function useSaveWarehouse() {
   const queryClient = useQueryClient()
+  const { refreshUser } = useAuth()
 
   return useMutation({
     mutationFn: ({ id, data }: { id?: number; data: WarehouseInput }) =>
       (id ? api.put<Resource<Warehouse>>(`/warehouses/${id}`, data) : api.post<Resource<Warehouse>>('/warehouses', data)).then(
         (res) => res.data.data,
       ),
-    // A new warehouse adds stock rows for every product
+    // A new warehouse adds stock rows for every product, and a new place the
+    // user may adjust or send stock from (their abilities list warehouse ids)
     onSuccess: () =>
-      void Promise.all(['warehouses', 'stock-levels', 'products'].map((key) => queryClient.invalidateQueries({ queryKey: [key] }))),
+      void Promise.all([
+        ...['warehouses', 'stock-levels', 'products'].map((key) => queryClient.invalidateQueries({ queryKey: [key] })),
+        // The warehouse is already saved: if this fails, the buttons catch up on the next reload
+        refreshUser().catch(() => undefined),
+      ]),
   })
 }

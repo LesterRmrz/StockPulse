@@ -9,6 +9,7 @@ use App\Models\StockLevel;
 use App\Models\User;
 use App\Models\Warehouse;
 use Database\Seeders\DatabaseSeeder;
+use Database\Seeders\UserWarehouseSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
 use Tests\TestCase;
@@ -42,6 +43,25 @@ class DatabaseSeederTest extends TestCase
         // One stock level per product per warehouse
         $this->assertSame(450, StockLevel::count());
         $this->assertGreaterThan(0, Order::count());
+    }
+
+    /**
+     * Demo Staff works at Manila and Cebu only, so the demo shows the rule:
+     * adjusting stock in Davao is refused. Admins and managers need no rows.
+     */
+    public function test_demo_staff_works_at_two_warehouses_and_seeding_again_adds_nothing(): void
+    {
+        $staffWarehouses = fn () => User::where('email', 'staff@stockpulse.test')->firstOrFail()
+            ->warehouses()->orderBy('code')->pluck('code')->all();
+
+        $this->assertSame(['CEB-01', 'MNL-01'], $staffWarehouses());
+        $this->assertSame(2, DB::table('user_warehouse')->count());
+
+        // Seeders must be safe to run twice (no duplicates, no unique-key error)
+        $this->seed(UserWarehouseSeeder::class);
+
+        $this->assertSame(['CEB-01', 'MNL-01'], $staffWarehouses());
+        $this->assertSame(2, DB::table('user_warehouse')->count());
     }
 
     /**

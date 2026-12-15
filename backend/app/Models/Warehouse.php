@@ -40,4 +40,9 @@ class Warehouse extends Model
     {
         return $this->hasMany(Order::class);
     }
+
+    public function users(): BelongsToMany
+    {
+        return $this->belongsToMany(User::class);
+    }
 }

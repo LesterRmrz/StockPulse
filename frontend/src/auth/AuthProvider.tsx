@@ -72,9 +72,16 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     }
   }, [signedOut])
 
+  // The user's abilities list warehouses (where they may adjust or send stock),
+  // so they're fetched again when the warehouses change.
+  const refreshUser = useCallback(async () => {
+    const res = await api.get<Resource<User>>('/user')
+    setUser(res.data.data)
+  }, [])
+
   const value = useMemo(
-    () => ({ user, status, login, demoLogin, logout }),
-    [user, status, login, demoLogin, logout],
+    () => ({ user, status, login, demoLogin, logout, refreshUser }),
+    [user, status, login, demoLogin, logout, refreshUser],
   )
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>

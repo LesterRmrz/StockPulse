@@ -32,6 +32,8 @@ export function NewTransferPage() {
   if (!user?.can.transfer_stock) return <EmptyState title="Not allowed" />
 
   const active = warehouses?.filter((warehouse) => warehouse.is_active) ?? []
+  // Staff may only send from the warehouses they work at; any warehouse can receive
+  const sendable = active.filter((warehouse) => user.can.transfer_stock_from_warehouse_ids.includes(warehouse.id))
   const errors = fieldErrors(create.error)
   const overLimit = lines.some((line) => Number(line.quantity) > line.available)
   const ready = fromId && toId && fromId !== toId && lines.length > 0 && !overLimit && lines.every((line) => Number(line.quantity) >= 1)
@@ -73,7 +75,7 @@ export function NewTransferPage() {
               <option value="" disabled>
                 Choose a warehouse
               </option>
-              {active.map((warehouse) => (
+              {sendable.map((warehouse) => (
                 <option key={warehouse.id} value={warehouse.id}>
                   {warehouse.code} · {warehouse.name}
                 </option>

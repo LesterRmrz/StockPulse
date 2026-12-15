@@ -139,6 +139,27 @@ class InventoryServiceTest extends TestCase
         $this->assertLedgerMatches();
     }
 
+    public function test_a_transfer_with_multiple_items_of_the_same_product_merges(): void
+    {
+        $this->stock($this->manila, 20);
+
+        $transfer = $this->inventory->transfer($this->manila->id, $this->cebu->id, [
+            ['product_id' => $this->product->id, 'quantity' => 6],
+            ['product_id' => $this->product->id, 'quantity' => 4],
+        ], $this->user, 'Rebalance');
+
+        $this->assertSame(10, $this->quantity($this->manila));
+        $this->assertSame(10, $this->quantity($this->cebu));
+
+        $movements = $transfer->stockMovements()->orderBy('id')->get();
+        $this->assertSame([MovementType::TransferOut, MovementType::TransferIn], $movements->pluck('type')->all());
+        $this->assertSame([-10, 10], $movements->pluck('quantity_change')->all());
+        $this->assertSame(10, (int) $transfer->items()->sum('quantity'));
+        $this->assertCount(1, $transfer->items);
+        $this->assertSame(10, $transfer->items->first()->quantity);
+        $this->assertLedgerMatches();
+    }
+
     public function test_a_transfer_is_all_or_nothing(): void
     {
         $plenty = Product::factory()->create();
